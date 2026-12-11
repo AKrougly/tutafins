@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">TutaFins</string>
+    <string name="action_settings">Настройки</string>
+
+    <!-- Navigation / Tabs -->
+    <string name="tab_means">Средства</string>
+    <string name="tab_expenses">Траты</string>
+
+    <!-- Means Page -->
+    <string name="section_accounts">Счета и карты</string>
+    <string name="card_bank">Банковская карта</string>
+    <string name="card_wallet">Кошелек</string>
+    <string name="action_add">Добавить</string>
+
+    <string name="total_balance_title">Общий баланс:</string>
+    <string name="section_income_types">Вид поступления</string>
+    <string name="income_salary">Зарплата</string>
+    <string name="income_advance">Аванс</string>
+    <string name="income_pension">Пенсия</string>
+    <string name="income_loan">Взаймы</string>
+
+    <!-- Deposit Panel -->
+    <string name="deposit_panel_title">Зачислить средства</string>
+    <string name="selected_account_label">Зачислить на: %1$s (%2$s)</string>
+    <string name="amount_hint">Сумма поступления (₽)</string>
+    <string name="deposit_button">Зачислить</string>
+    <string name="deposit_success">Успешно зачислено %1$s ₽ на "%2$s"</string>
+    <string name="enter_valid_amount">Пожалуйста, введите корректную сумму</string>
+    <string name="select_account_warning">Выберите счет для зачисления</string>
+
+    <!-- Add Account Dialog & Editing -->
+    <string name="dialog_add_account_title">Новый счет или карта</string>
+    <string name="edit_account_title">Редактирование карты</string>
+    <string name="color_select_label">Цвет фона карты:</string>
+    <string name="input_name_hint">Наименование</string>
+    <string name="input_bank_hint">Наименование банка</string>
+    <string name="input_number_hint">Номер карты/счета</string>
+    <string name="input_expiry_hint">Срок действия (ММ/ГГ)</string>
+    <string name="input_balance_hint">Начальный баланс (₽)</string>
+    <string name="type_card">Банковская карта</string>
+    <string name="type_wallet">Кошелек</string>
+    <string name="dialog_add">Добавить</string>
+    <string name="dialog_save">Сохранить</string>
+    <string name="dialog_cancel">Отмена</string>
+
+    <!-- Expenses Page -->
+    <string name="expenses_placeholder">Раздел "Траты"</string>
+</resources>
