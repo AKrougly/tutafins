@@ -7,18 +7,36 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.tutafins.data.db.AccountEntity
+import com.example.tutafins.data.db.CatalogWhatEntity
+import com.example.tutafins.data.db.CatalogWhereEntity
+import com.example.tutafins.data.db.TransactionEntity
 import com.example.tutafins.data.repository.AccountRepository
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 sealed class DepositResult {
-    data class Success(val accountName: String, val amount: Double) : DepositResult()
+    data class Success(val accountName: String, val amount: BigDecimal) : DepositResult()
     object InvalidAmount : DepositResult()
     object NoAccountSelected : DepositResult()
 }
 
+sealed class TransferResult {
+    data class Success(val fromName: String, val toName: String, val amount: BigDecimal) : TransferResult()
+    object InvalidAmount : TransferResult()
+    object SameAccount : TransferResult()
+    object InsufficientBalance : TransferResult()
+}
+
 class MeansViewModel(private val repository: AccountRepository) : ViewModel() {
     val accounts: LiveData<List<AccountEntity>> = repository.allAccounts.asLiveData()
-    val totalBalance: LiveData<Double?> = repository.totalBalance.asLiveData()
+    val totalBalance: LiveData<BigDecimal?> = repository.totalBalance.asLiveData()
+    val transactions: LiveData<List<TransactionEntity>> = repository.allTransactions.asLiveData()
+
+    val whatCatalog: LiveData<List<CatalogWhatEntity>> = repository.allWhatItems.asLiveData()
+    val whereCatalog: LiveData<List<CatalogWhereEntity>> = repository.allWhereItems.asLiveData()
 
     private val _selectedAccount = MutableLiveData<AccountEntity?>()
     val selectedAccount: LiveData<AccountEntity?> = _selectedAccount
@@ -29,6 +47,16 @@ class MeansViewModel(private val repository: AccountRepository) : ViewModel() {
     private val _depositEvent = MutableLiveData<DepositResult?>()
     val depositEvent: LiveData<DepositResult?> = _depositEvent
 
+    private val _transferEvent = MutableLiveData<TransferResult?>()
+    val transferEvent: LiveData<TransferResult?> = _transferEvent
+
+    private val _isAllTransactionsShown = MutableLiveData<Boolean>(true)
+    val isAllTransactionsShown: LiveData<Boolean> = _isAllTransactionsShown
+
+    fun setAllTransactionsShown(showAll: Boolean) {
+        _isAllTransactionsShown.value = showAll
+    }
+
     fun selectAccount(account: AccountEntity) {
         _selectedAccount.value = account
     }
@@ -37,22 +65,175 @@ class MeansViewModel(private val repository: AccountRepository) : ViewModel() {
         _selectedIncomeType.value = type
     }
 
-    fun deposit(amountString: String) {
-        val account = _selectedAccount.value
-        if (account == null) {
-            _depositEvent.value = DepositResult.NoAccountSelected
-            return
-        }
+    private fun getCurrentFormattedDate(): String {
+        val sdf = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
+        return sdf.format(Date())
+    }
 
-        val amount = amountString.replace(',', '.').toDoubleOrNull()
-        if (amount == null || amount <= 0) {
+    private fun parseBigDecimal(amountString: String): BigDecimal? {
+        val clean = amountString.replace(',', '.').trim()
+        return try {
+            val bd = BigDecimal(clean)
+            if (bd > BigDecimal.ZERO) bd else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun depositAccount(account: AccountEntity, amountString: String, incomeType: String, description: String) {
+        val amount = parseBigDecimal(amountString)
+        if (amount == null) {
             _depositEvent.value = DepositResult.InvalidAmount
             return
         }
 
         viewModelScope.launch {
-            repository.deposit(account.id, amount)
-            _depositEvent.value = DepositResult.Success(account.name, amount)
+            val positiveAmount = amount.abs()
+            val opId = System.currentTimeMillis()
+            val transaction = TransactionEntity(
+                operationId = opId,
+                operationType = "DEPOSIT",
+                accountId = account.id,
+                date = getCurrentFormattedDate(),
+                title = incomeType,
+                description = description.ifBlank { "Пополнение счета" },
+                amount = positiveAmount,
+                currency = account.currency
+            )
+            repository.insertTransaction(transaction)
+            _depositEvent.value = DepositResult.Success(account.name, positiveAmount)
+        }
+    }
+
+    fun expenseAccount(account: AccountEntity, amountString: String, title: String, description: String) {
+        val amount = parseBigDecimal(amountString)
+        if (amount == null) {
+            _depositEvent.value = DepositResult.InvalidAmount
+            return
+        }
+
+        val absAmount = amount.abs()
+        if (account.currentBalance < absAmount) {
+            _transferEvent.value = TransferResult.InsufficientBalance
+            return
+        }
+
+        viewModelScope.launch {
+            val opId = System.currentTimeMillis()
+            val transaction = TransactionEntity(
+                operationId = opId,
+                operationType = "EXPENSE",
+                accountId = account.id,
+                date = getCurrentFormattedDate(),
+                title = title,
+                description = description,
+                amount = absAmount.negate(),
+                currency = account.currency
+            )
+            repository.insertTransaction(transaction)
+            _depositEvent.value = DepositResult.Success(account.name, absAmount)
+        }
+    }
+
+    fun recordPayment(
+        account: AccountEntity,
+        amountString: String,
+        selectedWhat: CatalogWhatEntity?,
+        customWhat: String,
+        selectedWhere: CatalogWhereEntity?,
+        customWhere: String,
+        description: String
+    ) {
+        viewModelScope.launch {
+            val whatName = if (customWhat.isNotBlank()) {
+                repository.insertWhat(customWhat)
+                customWhat
+            } else if (selectedWhat != null) {
+                repository.incrementWhatUsage(selectedWhat.id)
+                selectedWhat.name
+            } else {
+                "Покупка"
+            }
+
+            val whereName = if (customWhere.isNotBlank()) {
+                repository.insertWhere(customWhere, "магазин")
+                "$customWhere (магазин)"
+            } else if (selectedWhere != null) {
+                repository.incrementWhereUsage(selectedWhere.id)
+                "${selectedWhere.name} (${selectedWhere.type})"
+            } else {
+                ""
+            }
+
+            val title = if (whereName.isNotBlank()) "$whatName — $whereName" else whatName
+            expenseAccount(account, amountString, title, description)
+        }
+    }
+
+    fun transferBetweenAccounts(
+        fromAccount: AccountEntity,
+        toAccount: AccountEntity,
+        amountString: String,
+        description: String
+    ) {
+        if (fromAccount.id == toAccount.id) {
+            _transferEvent.value = TransferResult.SameAccount
+            return
+        }
+
+        val amount = parseBigDecimal(amountString)
+        if (amount == null) {
+            _transferEvent.value = TransferResult.InvalidAmount
+            return
+        }
+
+        val absAmount = amount.abs()
+        if (fromAccount.currentBalance < absAmount) {
+            _transferEvent.value = TransferResult.InsufficientBalance
+            return
+        }
+
+        viewModelScope.launch {
+            val dateStr = getCurrentFormattedDate()
+            val opId = System.currentTimeMillis()
+
+            val debitTx = TransactionEntity(
+                operationId = opId,
+                operationType = "TRANSFER",
+                accountId = fromAccount.id,
+                date = dateStr,
+                title = "Перевод на: ${toAccount.name}",
+                description = description.ifBlank { "Перевод средств" },
+                amount = absAmount.negate(),
+                currency = fromAccount.currency
+            )
+            val creditTx = TransactionEntity(
+                operationId = opId,
+                operationType = "TRANSFER",
+                accountId = toAccount.id,
+                date = dateStr,
+                title = "Перевод от: ${fromAccount.name}",
+                description = description.ifBlank { "Перевод средств" },
+                amount = absAmount,
+                currency = toAccount.currency
+            )
+
+            repository.insertTransaction(debitTx)
+            repository.insertTransaction(creditTx)
+
+            _transferEvent.value = TransferResult.Success(fromAccount.name, toAccount.name, absAmount)
+        }
+    }
+
+    fun updateTransaction(transaction: TransactionEntity) {
+        viewModelScope.launch {
+            repository.updateTransaction(transaction)
+        }
+    }
+
+    fun deleteTransaction(transaction: TransactionEntity) {
+        viewModelScope.launch {
+            repository.deleteTransaction(transaction)
         }
     }
 
@@ -60,19 +241,79 @@ class MeansViewModel(private val repository: AccountRepository) : ViewModel() {
         _depositEvent.value = null
     }
 
-    fun addAccount(name: String, bankName: String, number: String, expiryDate: String, initialBalance: Double, type: String) {
+    fun clearTransferEvent() {
+        _transferEvent.value = null
+    }
+
+    fun addAccount(
+        name: String,
+        bankName: String,
+        number: String,
+        expiryDate: String,
+        initialBalance: BigDecimal,
+        initialBalanceDate: String,
+        currentBalance: BigDecimal,
+        type: String,
+        color: String = "#1E88E5",
+        currency: String = "RUB",
+        isNumberMasked: Boolean = true,
+        isBalanceHidden: Boolean = false
+    ) {
         viewModelScope.launch {
             val newAccount = AccountEntity(
                 name = name,
                 bankName = bankName,
                 number = number,
                 expiryDate = expiryDate,
-                balance = initialBalance,
-                type = type
+                initialBalance = initialBalance,
+                initialBalanceDate = initialBalanceDate.ifBlank { getCurrentFormattedDate().split(" ")[0] },
+                currentBalance = currentBalance,
+                type = type,
+                color = color,
+                currency = currency,
+                isNumberMasked = isNumberMasked,
+                isBalanceHidden = isBalanceHidden
             )
             val newId = repository.insertAccount(newAccount)
-            // Auto select newly created account
             _selectedAccount.value = newAccount.copy(id = newId)
+        }
+    }
+
+    fun updateAccountAndAdjustBalance(
+        account: AccountEntity,
+        newInitialBalance: BigDecimal,
+        newInitialBalanceDate: String,
+        newCurrentBalance: BigDecimal
+    ) {
+        viewModelScope.launch {
+            val updated = account.copy(
+                initialBalance = newInitialBalance,
+                initialBalanceDate = newInitialBalanceDate
+            )
+            repository.updateAccount(updated)
+
+            val sumTransactions = repository.getSumTransactionsByAccountId(account.id)
+            val recalculatedCurrent = newInitialBalance.add(sumTransactions)
+            val diff = newCurrentBalance.subtract(recalculatedCurrent)
+
+            if (diff.abs() >= BigDecimal("0.01")) {
+                val dateStr = getCurrentFormattedDate()
+                val opId = System.currentTimeMillis()
+                val tx = TransactionEntity(
+                    operationId = opId,
+                    operationType = "ADJUSTMENT",
+                    accountId = account.id,
+                    date = dateStr,
+                    title = "Корректировка",
+                    description = "Корректировка баланса",
+                    amount = diff,
+                    currency = account.currency
+                )
+                repository.insertTransaction(tx)
+            } else {
+                repository.recalculateAccountBalance(account.id)
+            }
+            _selectedAccount.value = repository.getAccountById(account.id) ?: updated
         }
     }
 }

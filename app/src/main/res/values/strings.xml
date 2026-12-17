@@ -5,12 +5,15 @@
     <!-- Navigation / Tabs -->
     <string name="tab_means">Средства</string>
     <string name="tab_expenses">Траты</string>
+    <string name="tab_history">История</string>
 
     <!-- Means Page -->
     <string name="section_accounts">Счета и карты</string>
     <string name="card_bank">Банковская карта</string>
     <string name="card_wallet">Кошелек</string>
     <string name="action_add">Добавить</string>
+    <string name="scroll_left">Прокрутить влево</string>
+    <string name="scroll_right">Прокрутить вправо</string>
 
     <string name="total_balance_title">Общий баланс:</string>
     <string name="section_income_types">Вид поступления</string>
@@ -31,18 +34,76 @@
     <!-- Add Account Dialog & Editing -->
     <string name="dialog_add_account_title">Новый счет или карта</string>
     <string name="edit_account_title">Редактирование карты</string>
+    <string name="menu_edit">Редактировать</string>
+    <string name="menu_add">Добавить карту</string>
     <string name="color_select_label">Цвет фона карты:</string>
     <string name="input_name_hint">Наименование</string>
     <string name="input_bank_hint">Наименование банка</string>
     <string name="input_number_hint">Номер карты/счета</string>
     <string name="input_expiry_hint">Срок действия (ММ/ГГ)</string>
     <string name="input_balance_hint">Начальный баланс (₽)</string>
+    <string name="label_initial_balance_date">Дата начального баланса</string>
+    <string name="label_current_balance">Текущий баланс (₽)</string>
     <string name="type_card">Банковская карта</string>
     <string name="type_wallet">Кошелек</string>
     <string name="dialog_add">Добавить</string>
     <string name="dialog_save">Сохранить</string>
     <string name="dialog_cancel">Отмена</string>
 
+    <!-- New Account Fields & Transfer -->
+    <string name="currency_label">Валюта баланса:</string>
+    <string name="currency_rub">₽ (RUB)</string>
+    <string name="currency_byn">BYN</string>
+    <string name="currency_usd">$ (USD)</string>
+    <string name="currency_eur">€ (EUR)</string>
+    <string name="switch_mask_number">Маскировать номер карты</string>
+    <string name="switch_hide_balance">Скрывать баланс</string>
+
+    <string name="action_deposit_tab">Пополнить</string>
+    <string name="action_transfer_tab">Перевести</string>
+    <string name="deposit_dialog_title">Пополнение карты</string>
+    <string name="transfer_dialog_title">Перевод между картами</string>
+    <string name="input_desc_hint">Описание / контрагент</string>
+    <string name="select_destination_card_label">Выберите карту для зачисления:</string>
+    <string name="history_title">История пополнений и переводов</string>
+    <string name="expenses_history_title">История списаний и трат</string>
+    <string name="col_date">Дата</string>
+    <string name="col_title">Вид / Контрагент</string>
+    <string name="col_amount">Сумма</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="setting_show_all_transactions">История по всем картам</string>
+    <string name="all_history_title">История всех операций</string>
+    <string name="edit_transactions_title">Редактирование транзакций</string>
+    <string name="edit_single_tx_title">Редактирование полей транзакции</string>
+    <string name="label_date_time">Дата и время</string>
+    <string name="action_delete">Удалить</string>
+    <string name="confirm_delete_tx">Удалить выбранную транзакцию?</string>
+
+    <string name="transfer_panel_title">Перевод между счетами</string>
+    <string name="label_from_account">Счет списания:</string>
+    <string name="label_to_account">Счет зачисления:</string>
+    <string name="transfer_amount_hint">Сумма перевода</string>
+    <string name="button_transfer">Перевести</string>
+    <string name="transfer_success">Переведено %1$s со счета "%2$s" на счет "%3$s"</string>
+    <string name="same_account_warning">Счет списания и счет зачисления совпадают</string>
+    <string name="insufficient_balance_warning">Недостаточно средств на счете списания</string>
+
     <!-- Expenses Page -->
     <string name="expenses_placeholder">Раздел "Траты"</string>
+    <string name="action_pay">Оплатить</string>
+    <string name="action_deduct">Списать</string>
+    <string name="pay_amount_hint">Сумма списания (₽)</string>
+    <string name="dialog_pay_title">Оплата расходов</string>
+    <string name="dialog_deduct_title">Списание средств</string>
+    <string name="label_place_category">Выбор места:</string>
+    <string name="label_specific_place">Конкретное место:</string>
+    <string name="label_what">Что (Товар):</string>
+    <string name="label_where">Где (Место расчёта):</string>
+    <string name="hint_custom_what">Или введите свой товар...</string>
+    <string name="hint_custom_where">Или введите свое место расчёта...</string>
+    <string name="cat_store">Магазин</string>
+    <string name="cat_marketplace">Маркетплэйс</string>
+    <string name="cat_auto">Авто</string>
+    <string name="cat_transport">Транспорт</string>
 </resources>

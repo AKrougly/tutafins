@@ -12,176 +12,120 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Section 1: Accounts & Cards -->
-        <TextView
-            android:id="@+id/text_accounts_title"
-            android:layout_width="wrap_content"
+        <!-- Top Action Buttons: Пополнить / Перевести -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="@string/section_accounts"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textStyle="bold" />
+            android:layout_marginBottom="20dp"
+            android:orientation="horizontal">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_accounts"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_open_deposit_dialog"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="@string/action_deposit_tab"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_add" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_open_transfer_dialog"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="@string/action_transfer_tab"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_advance" />
+        </LinearLayout>
+
+        <!-- Transaction History Section Title & Edit Button -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:clipToPadding="false"
-            android:orientation="horizontal"
-            android:overScrollMode="never"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            tools:listitem="@layout/item_account_card" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <!-- Total Balance Field (under the accounts panel) -->
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/history_title"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/button_edit_transactions"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/edit_transactions_title"
+                android:src="@drawable/ic_edit"
+                app:tint="?attr/colorPrimary" />
+        </LinearLayout>
+
+        <!-- Transaction History Table Header Row -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_total_balance"
             style="?attr/materialCardViewFilledStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            app:cardCornerRadius="12dp">
+            android:layout_marginBottom="4dp"
+            app:cardCornerRadius="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/total_balance_title"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                <TextView
-                    android:id="@+id/text_total_balance_value"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    android:textColor="?attr/colorPrimary"
-                    android:textStyle="bold"
-                    tools:text="65 000 ₽" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Section 2: Income Sources -->
-        <TextView
-            android:id="@+id/text_income_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="@string/section_income_types"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textStyle="bold" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chip_group_income"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            app:singleSelection="true"
-            app:selectionRequired="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_salary"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/income_salary"
-                app:chipIcon="@drawable/ic_salary" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_advance"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/income_advance"
-                app:chipIcon="@drawable/ic_advance" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_pension"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/income_pension"
-                app:chipIcon="@drawable/ic_pension" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_loan"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/income_loan"
-                app:chipIcon="@drawable/ic_loan" />
-        </com.google.android.material.chip.ChipGroup>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <!-- Section 3: Bottom Panel for Deposit ("Внизу страницы добавь панель для ввода суммы и кнопки 'Зачислить'") -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_deposit_panel"
-            style="?attr/materialCardViewElevatedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/deposit_panel_title"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:layout_weight="1.2"
+                    android:text="@string/col_date"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/text_selected_account_info"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:layout_weight="2"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/col_title"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    tools:text="Зачислить на: Банковская карта (*4321)" />
+                    android:textStyle="bold" />
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/input_layout_amount"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:hint="@string/amount_hint"
-                    app:startIconDrawable="@drawable/ic_advance">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/input_amount"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="numberDecimal"
-                        android:maxLines="1" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/button_deposit"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/deposit_button"
-                    android:textAppearance="?attr/textAppearanceTitleSmall"
-                    app:cornerRadius="12dp" />
+                    android:layout_weight="1.5"
+                    android:gravity="end"
+                    android:text="@string/col_amount"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <!-- Transactions RecyclerView -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_transactions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_transaction" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

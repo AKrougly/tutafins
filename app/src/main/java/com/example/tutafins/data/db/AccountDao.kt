@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import java.math.BigDecimal
 
 @Dao
 interface AccountDao {
@@ -16,8 +17,8 @@ interface AccountDao {
     @Query("SELECT * FROM accounts WHERE id = :id")
     suspend fun getAccountById(id: Long): AccountEntity?
 
-    @Query("SELECT SUM(balance) FROM accounts")
-    fun getTotalBalance(): Flow<Double?>
+    @Query("SELECT SUM(currentBalance) FROM accounts")
+    fun getTotalBalance(): Flow<BigDecimal?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAccount(account: AccountEntity): Long
@@ -31,6 +32,6 @@ interface AccountDao {
     @Delete
     suspend fun deleteAccount(account: AccountEntity)
 
-    @Query("UPDATE accounts SET balance = balance + :amount WHERE id = :id")
-    suspend fun deposit(id: Long, amount: Double)
+    @Query("UPDATE accounts SET currentBalance = :balance WHERE id = :id")
+    suspend fun updateCurrentBalance(id: Long, balance: BigDecimal)
 }

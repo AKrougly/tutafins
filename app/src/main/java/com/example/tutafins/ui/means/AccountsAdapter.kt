@@ -1,8 +1,8 @@
 package com.example.tutafins.ui.means
 
 import android.graphics.Color
-import android.util.TypedValue
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -13,6 +13,21 @@ import com.example.tutafins.databinding.ItemAccountCardBinding
 import com.example.tutafins.databinding.ItemAddCardBinding
 import java.text.NumberFormat
 import java.util.Locale
+
+fun formatCurrencyAmount(amount: java.math.BigDecimal, currency: String): String {
+    val formatter = NumberFormat.getNumberInstance(Locale.Builder().setLanguage("ru").setRegion("RU").build()).apply {
+        minimumFractionDigits = 0
+        maximumFractionDigits = 2
+    }
+    val formattedNumber = formatter.format(amount)
+    return when (currency) {
+        "BYN" -> "$formattedNumber BYN"
+        "USD" -> "$ $formattedNumber"
+        "EUR" -> "€ $formattedNumber"
+        "RUB" -> "$formattedNumber ₽"
+        else -> "$formattedNumber ₽"
+    }
+}
 
 class AccountsAdapter(
     private val onAccountSelected: (AccountEntity) -> Unit,
@@ -68,23 +83,46 @@ class AccountsAdapter(
         fun bind(account: AccountEntity, isSelected: Boolean) {
             binding.textBankName.text = account.bankName
             binding.textAccountName.text = account.name
-            binding.textAccountDetails.text = String.format("%s • %s", account.number, account.expiryDate)
 
-            val format = NumberFormat.getCurrencyInstance(Locale.Builder().setLanguage("ru").setRegion("RU").build())
-            binding.textAccountBalance.text = format.format(account.balance)
+            val formattedNumber = if (account.isNumberMasked) {
+                val cleanNumber = account.number.replace(" ", "")
+                if (cleanNumber.length >= 4) {
+                    "•••• " + cleanNumber.takeLast(4)
+                } else {
+                    account.number
+                }
+            } else {
+                account.number
+            }
+            binding.textAccountDetails.text = String.format("%s • %s", formattedNumber, account.expiryDate)
+
+            val balanceText = if (account.isBalanceHidden) {
+                "••••••"
+            } else {
+                formatCurrencyAmount(account.currentBalance, account.currency)
+            }
+            binding.textAccountBalance.text = balanceText
 
             val iconRes = if (account.type == "WALLET") R.drawable.ic_wallet else R.drawable.ic_bank_card
             binding.imageAccountType.setImageResource(iconRes)
 
-            val context = binding.root.context
+            val cardColor = try {
+                Color.parseColor(account.color)
+            } catch (_: Exception) {
+                Color.parseColor("#1E88E5")
+            }
+            binding.cardRoot.setCardBackgroundColor(cardColor)
+
             if (isSelected) {
-                val typedValue = TypedValue()
-                context.theme.resolveAttribute(com.google.android.material.R.attr.colorPrimary, typedValue, true)
-                binding.cardRoot.strokeColor = typedValue.data
-                binding.cardRoot.strokeWidth = 6
+                binding.cardRoot.strokeColor = Color.parseColor("#FFC107")
+                binding.cardRoot.strokeWidth = 10
+                binding.cardRoot.cardElevation = 16f
+                binding.cardCheckBadge.visibility = View.VISIBLE
             } else {
                 binding.cardRoot.strokeColor = Color.TRANSPARENT
                 binding.cardRoot.strokeWidth = 0
+                binding.cardRoot.cardElevation = 2f
+                binding.cardCheckBadge.visibility = View.GONE
             }
 
             binding.root.setOnClickListener {

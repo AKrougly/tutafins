@@ -10,5 +10,5 @@ class TutaFinsApplication : Application() {
     private val applicationScope = CoroutineScope(SupervisorJob())
 
     val database by lazy { AppDatabase.getDatabase(this, applicationScope) }
-    val repository by lazy { AccountRepository(database.accountDao()) }
+    val repository by lazy { AccountRepository(database.accountDao(), database.transactionDao(), database.catalogDao()) }
 }
