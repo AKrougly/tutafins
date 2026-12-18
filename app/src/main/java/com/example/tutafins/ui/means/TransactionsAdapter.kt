@@ -51,13 +51,21 @@ class TransactionsAdapter(
             }
             binding.cardIconBadge.setCardBackgroundColor(cardColor)
 
-            binding.textTransactionTitle.text = transaction.title
-
-            if (transaction.description.isNotBlank()) {
-                binding.textTransactionDesc.text = transaction.description
+            val rawTitle = transaction.title
+            if (rawTitle.contains(" — ")) {
+                val productWhat = rawTitle.substringBefore(" — ")
+                val placeWhere = rawTitle.substringAfter(" — ")
+                binding.textTransactionTitle.text = productWhat
+                binding.textTransactionDesc.text = placeWhere
                 binding.textTransactionDesc.visibility = View.VISIBLE
             } else {
-                binding.textTransactionDesc.visibility = View.GONE
+                binding.textTransactionTitle.text = rawTitle
+                if (transaction.description.isNotBlank()) {
+                    binding.textTransactionDesc.text = transaction.description
+                    binding.textTransactionDesc.visibility = View.VISIBLE
+                } else {
+                    binding.textTransactionDesc.visibility = View.GONE
+                }
             }
 
             if (transaction.amount >= BigDecimal.ZERO) {

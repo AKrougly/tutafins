@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_catalogs"
+        android:title="@string/menu_catalogs">
+        <menu>
+            <item
+                android:id="@+id/action_catalog_what"
+                android:title="@string/catalog_what_title" />
+            <item
+                android:id="@+id/action_catalog_where"
+                android:title="@string/catalog_where_title" />
+        </menu>
+    </item>
+    <item
+        android:id="@+id/action_settings_item"
+        android:title="@string/settings_title" />
+</menu>

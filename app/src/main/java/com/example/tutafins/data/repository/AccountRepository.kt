@@ -38,8 +38,20 @@ class AccountRepository(
         return catalogDao.insertWhere(CatalogWhereEntity(name = name, type = type, usageCount = 1))
     }
 
+    suspend fun deleteWhat(item: CatalogWhatEntity) {
+        catalogDao.deleteWhat(item)
+    }
+
+    suspend fun deleteWhere(item: CatalogWhereEntity) {
+        catalogDao.deleteWhere(item)
+    }
+
     suspend fun getAccountById(accountId: Long): AccountEntity? {
         return accountDao.getAccountById(accountId)
+    }
+
+    suspend fun getTransactionsByOperationId(opId: Long): List<TransactionEntity> {
+        return transactionDao.getTransactionsByOperationId(opId)
     }
 
     suspend fun getSumTransactionsByAccountId(accountId: Long): BigDecimal {
@@ -73,6 +85,24 @@ class AccountRepository(
     suspend fun updateTransaction(transaction: TransactionEntity) {
         transactionDao.updateTransaction(transaction)
         recalculateAccountBalance(transaction.accountId)
+    }
+
+    suspend fun updateTransferOperation(
+        debitTx: TransactionEntity,
+        creditTx: TransactionEntity,
+        oldDebitAccountId: Long,
+        oldCreditAccountId: Long
+    ) {
+        transactionDao.updateTransaction(debitTx)
+        transactionDao.updateTransaction(creditTx)
+        recalculateAccountBalance(debitTx.accountId)
+        recalculateAccountBalance(creditTx.accountId)
+        if (oldDebitAccountId != debitTx.accountId) {
+            recalculateAccountBalance(oldDebitAccountId)
+        }
+        if (oldCreditAccountId != creditTx.accountId) {
+            recalculateAccountBalance(oldCreditAccountId)
+        }
     }
 
     suspend fun deleteTransaction(transaction: TransactionEntity) {

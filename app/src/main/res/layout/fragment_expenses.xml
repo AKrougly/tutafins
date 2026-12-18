@@ -44,14 +44,31 @@
                 app:icon="@drawable/ic_delete" />
         </LinearLayout>
 
-        <!-- Expenses History Header -->
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Expenses History Header with Edit Button -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:text="@string/expenses_history_title"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/expenses_history_title"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/button_edit_transactions"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/edit_transactions_title"
+                android:src="@drawable/ic_edit"
+                app:tint="?attr/colorPrimary" />
+        </LinearLayout>
 
         <!-- Table Header Row -->
         <com.google.android.material.card.MaterialCardView

@@ -71,7 +71,11 @@
     <string name="col_title">Вид / Контрагент</string>
     <string name="col_amount">Сумма</string>
 
-    <string name="settings_title">Настройки</string>
+    <string name="settings_title">Настройка</string>
+    <string name="menu_catalogs">Справочники</string>
+    <string name="catalog_what_title">Товары</string>
+    <string name="catalog_where_title">Место расчёта</string>
+    <string name="input_place_type_hint">Тип места (магазин, маркетплэйс...)</string>
     <string name="setting_show_all_transactions">История по всем картам</string>
     <string name="all_history_title">История всех операций</string>
     <string name="edit_transactions_title">Редактирование транзакций</string>

@@ -24,10 +24,16 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.tutafins.data.db.AccountEntity
+import com.example.tutafins.data.db.CatalogWhatEntity
+import com.example.tutafins.data.db.CatalogWhereEntity
 import com.example.tutafins.databinding.ActivityMainBinding
 import com.example.tutafins.databinding.DialogAddAccountBinding
+import com.example.tutafins.databinding.DialogCatalogWhatBinding
+import com.example.tutafins.databinding.DialogCatalogWhereBinding
 import com.example.tutafins.databinding.DialogSettingsBinding
 import com.example.tutafins.ui.means.AccountsAdapter
+import com.example.tutafins.ui.means.CatalogWhatAdapter
+import com.example.tutafins.ui.means.CatalogWhereAdapter
 import com.example.tutafins.ui.means.MeansViewModel
 import com.example.tutafins.ui.means.MeansViewModelFactory
 import com.example.tutafins.ui.means.formatCurrencyAmount
@@ -198,7 +204,6 @@ class MainActivity : AppCompatActivity() {
             dialogBinding.editInitialBalanceDate.setText(accountToEdit.initialBalanceDate)
             dialogBinding.editCurrentBalance.setText(accountToEdit.currentBalance.toPlainString())
 
-            // Auto-recalculate current balance as user edits initial balance, maintaining transaction sum without adding extra adjustment
             dialogBinding.editInitialBalance.addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -351,6 +356,92 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun showCatalogWhatDialog() {
+        val dialogBinding = DialogCatalogWhatBinding.inflate(layoutInflater)
+        var selectedItem: CatalogWhatEntity? = null
+
+        val catalogAdapter = CatalogWhatAdapter { item ->
+            selectedItem = item
+        }
+        dialogBinding.recyclerCatalogWhat.adapter = catalogAdapter
+
+        viewModel.whatCatalog.observe(this) { list ->
+            catalogAdapter.submitList(list)
+            if (selectedItem == null && list.isNotEmpty()) {
+                selectedItem = list.first()
+            }
+        }
+
+        dialogBinding.buttonAddWhat.setOnClickListener {
+            val name = dialogBinding.editNewWhatName.text?.toString().orEmpty()
+            if (name.isNotBlank()) {
+                viewModel.addWhatItem(name)
+                dialogBinding.editNewWhatName.setText("")
+            } else {
+                Toast.makeText(this, "Введите наименование товара", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        dialogBinding.buttonDeleteWhat.setOnClickListener {
+            val itemToDelete = selectedItem ?: catalogAdapter.getSelectedItem()
+            if (itemToDelete != null) {
+                viewModel.deleteWhatItem(itemToDelete)
+                selectedItem = null
+            } else {
+                Toast.makeText(this, "Выберите элемент для удаления", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.dialog_save, null)
+            .show()
+    }
+
+    private fun showCatalogWhereDialog() {
+        val dialogBinding = DialogCatalogWhereBinding.inflate(layoutInflater)
+        var selectedItem: CatalogWhereEntity? = null
+
+        val catalogAdapter = CatalogWhereAdapter { item ->
+            selectedItem = item
+        }
+        dialogBinding.recyclerCatalogWhere.adapter = catalogAdapter
+
+        viewModel.whereCatalog.observe(this) { list ->
+            catalogAdapter.submitList(list)
+            if (selectedItem == null && list.isNotEmpty()) {
+                selectedItem = list.first()
+            }
+        }
+
+        dialogBinding.buttonAddWhere.setOnClickListener {
+            val name = dialogBinding.editNewWhereName.text?.toString().orEmpty()
+            val type = dialogBinding.editNewWhereType.text?.toString().orEmpty()
+            if (name.isNotBlank()) {
+                viewModel.addWhereItem(name, type)
+                dialogBinding.editNewWhereName.setText("")
+                dialogBinding.editNewWhereType.setText("")
+            } else {
+                Toast.makeText(this, "Введите наименование места", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        dialogBinding.buttonDeleteWhere.setOnClickListener {
+            val itemToDelete = selectedItem ?: catalogAdapter.getSelectedItem()
+            if (itemToDelete != null) {
+                viewModel.deleteWhereItem(itemToDelete)
+                selectedItem = null
+            } else {
+                Toast.makeText(this, "Выберите элемент для удаления", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.dialog_save, null)
+            .show()
+    }
+
     private fun showSettingsDialog() {
         val dialogBinding = DialogSettingsBinding.inflate(layoutInflater)
         dialogBinding.switchShowAllTransactions.isChecked = viewModel.isAllTransactionsShown.value ?: true
@@ -373,7 +464,27 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_settings -> {
-                showSettingsDialog()
+                val toolbarView = findViewById<View>(R.id.action_settings) ?: binding.toolbar
+                val popup = PopupMenu(this, toolbarView)
+                popup.menuInflater.inflate(R.menu.menu_settings, popup.menu)
+                popup.setOnMenuItemClickListener { menuItem ->
+                    when (menuItem.itemId) {
+                        R.id.action_catalog_what -> {
+                            showCatalogWhatDialog()
+                            true
+                        }
+                        R.id.action_catalog_where -> {
+                            showCatalogWhereDialog()
+                            true
+                        }
+                        R.id.action_settings_item -> {
+                            showSettingsDialog()
+                            true
+                        }
+                        else -> false
+                    }
+                }
+                popup.show()
                 true
             }
             else -> super.onOptionsItemSelected(item)

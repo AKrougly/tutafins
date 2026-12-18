@@ -1,6 +1,7 @@
 package com.example.tutafins.data.db
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -31,4 +32,10 @@ interface CatalogDao {
 
     @Query("UPDATE catalog_where SET usageCount = usageCount + 1 WHERE id = :id")
     suspend fun incrementWhereUsage(id: Long)
+
+    @Delete
+    suspend fun deleteWhat(item: CatalogWhatEntity)
+
+    @Delete
+    suspend fun deleteWhere(item: CatalogWhereEntity)
 }
